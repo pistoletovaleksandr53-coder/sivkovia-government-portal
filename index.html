@@ -23,7 +23,7 @@
 <footer><div class="foot"><div><b>Государствени паслуги Республики Сивковия</b><br><small>Единый державний портал · Демонстрационная версия</small><p><small>Сивковия буде жити! Народ буде единий!</small></p></div><div class="foot-links"><button onclick="go('help')">Центр помощи</button><button onclick="go('about')">О портале</button><button onclick="go('security')">Безопасность</button><button onclick="go('agencies')">Ведомства</button></div></div></footer>
 <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h3 id="modalTitle">Окно</h3><button class="xbtn" onclick="closeModal()" aria-label="Закрыть">×</button></div><div class="modal-body" id="modalBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script>window.SIVKOVIA_API_URL='';</script>\n<script>
+<script>window.SIVKOVIA_API_URL = 'https://sivkovia-government-api.pistoletovaleksandr53.workers.dev';
 const services=[
 {id:'passport',title:'Оформление паспорта Сивковии',cat:'Лични документи',desc:'Подача заявки на получение или замену паспорта.',time:'До 10 рабочих дней',icon:'▣',steps:['Проверить сведения','Выбрать способ получения','Подтвердить заявку']},
 {id:'idcard',title:'Получение личной карты',cat:'Лични документи',desc:'Первичное оформление или замена личной карты гражданина.',time:'До 7 рабочих дней',icon:'▤'},
