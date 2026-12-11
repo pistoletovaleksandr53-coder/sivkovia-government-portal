@@ -49,7 +49,7 @@ export default {
     }
   }
   if (url.pathname === "/telegram/webhook" && request.method === "POST") {
-    if (!env.WEBHOOK_SECRET || request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) return json({error:"Unauthorized"},401,headers);
+    if (!env.TELEGRAM_WEBHOOK_SECRET || request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.TELEGRAM_WEBHOOK_SECRET) return json({error:"Unauthorized"},401,headers);
     try {
       const update = await request.json();
       const q = update.callback_query;
