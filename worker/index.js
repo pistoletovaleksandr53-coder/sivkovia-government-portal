@@ -24,6 +24,17 @@ export default {
   const headers = cors(request.headers.get("Origin"), env);
   if (request.method === "OPTIONS") return new Response(null,{headers});
   const url = new URL(request.url);
+   if (url.pathname === "/telegram/register" && request.method === "POST") {
+  if (request.headers.get("X-Setup-Secret") !== env.TELEGRAM_WEBHOOK_SECRET) {
+    return json({error:"Unauthorized"},401,headers);
+  }
+  const result = await telegram(env,"setWebhook",{
+    url: `${url.origin}/telegram/webhook`,
+    secret_token: env.TELEGRAM_WEBHOOK_SECRET,
+    allowed_updates: ["callback_query"]
+  });
+  return json({ok:true,result},200,headers);
+}
   if (url.pathname === "/health") return json({ok:true,service:"Sivkovia portal API"},200,headers);
   if (url.pathname === "/api/applications" && request.method === "POST") {
     try {
