@@ -1,0 +1,12 @@
+name = "sivkovia-portal-api"
+main = "worker/index.js"
+compatibility_date = "2026-12-11"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sivkovia-applications"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+ALLOWED_ORIGIN = "https://REPLACE-WITH-YOUR-PAGES-DOMAIN"
+ADMIN_TELEGRAM_ID = "7254064107"
