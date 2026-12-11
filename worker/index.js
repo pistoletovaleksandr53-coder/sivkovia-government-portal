@@ -24,6 +24,21 @@ export default {
   const headers = cors(request.headers.get("Origin"), env);
   if (request.method === "OPTIONS") return new Response(null,{headers});
   const url = new URL(request.url);
+     if (url.pathname === "/setup-webhook" && request.method === "POST") {
+    if (request.headers.get("Authorization") !== `Bearer ${env.TELEGRAM_WEBHOOK_SECRET}`) {
+      return json({error:"Unauthorized"},401,headers);
+    }
+    try {
+      const result = await telegram(env,"setWebhook",{
+        url:"https://sivkovia-government-api.pistoletovaleksandr53.workers.dev/telegram/webhook",
+        secret_token:env.TELEGRAM_WEBHOOK_SECRET,
+        allowed_updates:["message","callback_query"]
+      });
+      return json({ok:true,result},200,headers);
+    } catch(e) {
+      return json({ok:false,error:"Webhook registration failed"},500,headers);
+    }
+  }
    if (url.pathname === "/telegram/register" && request.method === "POST") {
   if (request.headers.get("X-Setup-Secret") !== env.TELEGRAM_WEBHOOK_SECRET) {
     return json({error:"Unauthorized"},401,headers);
