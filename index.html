@@ -57,7 +57,48 @@ function save(){localStorage.setItem('sivkovia_demo',JSON.stringify(state));upda
 function updateHeader(){document.getElementById('accountButton').textContent=state.user?'Мой кабинет':'Войти';document.getElementById('notifCount').textContent=state.notifications.filter(n=>!n.read).length}
 function toast(msg){let el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800)}
 function goHome(){go('home')}
-function go(page){currentPage=page;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));render()}
+function go(page){
+  currentPage=page;
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  render();
+  if(page==='applications') refreshApplicationStatuses();
+}
+
+async function refreshApplicationStatuses(){
+  if(!api || !state.apps.length) return;
+
+  let changed=false;
+
+  for(const app of state.apps){
+    if(!app.accessToken) continue;
+
+    try{
+      const url=api.replace(/\/$/,'')+'/api/applications/status?number='+encodeURIComponent(app.number)+'&token='+encodeURIComponent(app.accessToken);
+      const response=await fetch(url);
+      const data=await response.json();
+
+      if(response.ok && data.application){
+        const status=data.application.status==='approved'
+          ? 'Одобрено'
+          : data.application.status==='rejected'
+          ? 'Отклонено'
+          : 'На рассмотрении';
+
+        if(app.status!==status){
+          app.status=status;
+          changed=true;
+        }
+      }
+    }catch(e){
+      console.error('Не удалось обновить статус заявки:',e);
+    }
+  }
+
+  if(changed){
+    save();
+    if(currentPage==='applications') render();
+  }
+}
 function title(t,sub=''){return `<div class="crumb">Начало / ${t}</div><h1 class="page-title">${t}</h1>${sub?`<p class="page-intro">${sub}</p>`:''}`}
 function card(s){return `<button class="service-card" onclick="openService('${s.id}')"><span class="tag">${s.cat}</span><b>${s.icon} &nbsp;${s.title}</b><small>${s.desc}</small><small style="color:#174da6;font-weight:700;margin-top:12px">Открыть услугу →</small></button>`}
 function render(){updateHeader();const app=document.getElementById('app');let html='';
@@ -111,7 +152,9 @@ if(id==='passport'||id==='idcard'){if(step===1)return selectField('kind','Тип
 if(step===1)return field('subject','Тема обращения','Краткая тема')+field('applicant','Имя (вымышленное)','Имя заявителя');if(step===2)return selectField('region','Регион',['Софионский край','Миродарский край','Бурманский край','Железногорский край'])+`<div class="field full"><label>Описание (без конфиденциальных сведений)</label><textarea name="description" required placeholder="Опишите учебный сценарий"></textarea></div>`;return `<div class="field full"><label><input type="checkbox" name="confirm" required> Подтверждаю, что отправляю демонстрационную заявку.</label></div>`}
 function wizardNext(e){e.preventDefault();let f=new FormData(e.target);for(let [k,v] of f.entries())wizard.answers[k]=v;if(wizard.step<wizardSteps(wizard.id).length){wizard.step++;renderWizard()}else{submitWizard()}}
 function wizardBack(){wizard.step--;renderWizard()}
-async function submitWizard(){let s=services.find(x=>x.id===wizard.id),payload={serviceId:wizard.id,title:s.title,answers:wizard.answers};let api=window.SIVKOVIA_API_URL||'';if(api){try{let r=await fetch(api.replace(/\/$/, '')+'/api/applications',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});let data=await r.json();if(!r.ok)throw new Error(data.error||'Не удалось отправить заявку');let a={number:data.number,title:s.title,date:new Date().toLocaleDateString('ru-RU'),status:'Отправлено на рассмотрение',summary:Object.values(wizard.answers).filter(x=>typeof x==='string').slice(0,3).join(' · '),answers:wizard.answers};state.apps.push(a);addNotice('Заявка отправлена',`${s.title}: номер ${data.number}.`);save();wizard=null;closeModal();go('applications');toast('Заявка отправлена. Номер: '+data.number);return}catch(e){toast('Ошибка отправки: '+e.message);return}}let num='SV-'+new Date().getFullYear()+'-'+Math.random().toString(36).slice(2,7).toUpperCase();let a={number:num,title:s.title,date:new Date().toLocaleDateString('ru-RU'),status:'Принято в демо-системе',summary:Object.values(wizard.answers).filter(x=>typeof x==='string').slice(0,3).join(' · '),answers:wizard.answers};state.apps.push(a);if(['passport','idcard','birth','business'].includes(wizard.id))state.docs.push({id:num,title:wizard.id==='passport'?'Заявка на паспорт':wizard.id==='idcard'?'Заявка на личную карту':wizard.id==='birth'?'Запись о регистрации рождения':'Запись о регистрации предприятия',kind:'Учебная запись',date:a.date});if(wizard.id==='tax')state.payments.push({title:'Учебное начисление',amount:'0.00',date:a.date,ref:num,status:'Не подлежит оплате'});addNotice('Заявка зарегистрирована',`${s.title}: номер ${num}.`);save();wizard=null;closeModal();go('applications');toast('Заявка создана локально. Номер: '+num)}
+async function submitWizard(){let s=services.find(x=>x.id===wizard.id),payload={serviceId:wizard.id,title:s.title,answers:wizard.answers};let api=window.SIVKOVIA_API_URL||'';if(api){try{let r=await fetch(api.replace(/\/$/, '')+'/api/applications',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});let data=await r.json();if(!r.ok)throw new Error(data.error||'Не удалось отправить заявку');let a={number:data.number,title:s.title,date:new Date().toLocaleDateString('ru-RU'),status:'Отправлено на рассмотрение',
+accessToken:data.accessToken,
+summary:Object.values(wizard.answers).filter(x=>typeof x==='string').slice(0,3).join(' · '),answers:wizard.answers};state.apps.push(a);addNotice('Заявка отправлена',`${s.title}: номер ${data.number}.`);save();wizard=null;closeModal();go('applications');toast('Заявка отправлена. Номер: '+data.number);return}catch(e){toast('Ошибка отправки: '+e.message);return}}let num='SV-'+new Date().getFullYear()+'-'+Math.random().toString(36).slice(2,7).toUpperCase();let a={number:num,title:s.title,date:new Date().toLocaleDateString('ru-RU'),status:'Принято в демо-системе',summary:Object.values(wizard.answers).filter(x=>typeof x==='string').slice(0,3).join(' · '),answers:wizard.answers};state.apps.push(a);if(['passport','idcard','birth','business'].includes(wizard.id))state.docs.push({id:num,title:wizard.id==='passport'?'Заявка на паспорт':wizard.id==='idcard'?'Заявка на личную карту':wizard.id==='birth'?'Запись о регистрации рождения':'Запись о регистрации предприятия',kind:'Учебная запись',date:a.date});if(wizard.id==='tax')state.payments.push({title:'Учебное начисление',amount:'0.00',date:a.date,ref:num,status:'Не подлежит оплате'});addNotice('Заявка зарегистрирована',`${s.title}: номер ${num}.`);save();wizard=null;closeModal();go('applications');toast('Заявка создана локально. Номер: '+num)}
 function openSituation(id){let s=situations.find(x=>x.id===id);if(!s)return;let linked=services.find(x=>x.id===id);showModal(s.title,`<p>${s.desc}</p><h3>Ваш план действий</h3><ol>${s.steps.map(x=>`<li style="padding:5px 0">${x}</li>`).join('')}</ol><div class="panel" style="background:#f7faff"><b>Подходящая услуга</b><p>${linked?linked.title:'Каталог связанных услуг'}</p></div><div class="form-actions"><button class="btn btn-outline" onclick="closeModal();go('services')">Посмотреть каталог</button>${linked?`<button class="btn btn-primary" onclick="closeModal();openService('${id}')">Перейти к услуге</button>`:''}</div>`)}
 function viewApp(num){let a=state.apps.find(x=>x.number===num);if(!a)return;showModal('Заявка '+num,`<span class="pill orange">${a.status}</span><p><b>${a.title}</b></p><p class="muted">Создана: ${a.date}</p><h3>Сведения</h3><p>${esc(a.summary)}</p><p class="hint">Статус создан локально для демонстрации. Реальная обработка ведомством не выполняется.</p><button class="btn btn-outline" onclick="closeModal()">Закрыть</button>`)}
 function viewDoc(id){let d=state.docs.find(x=>x.id===id);if(!d)return;showModal(d.title,`<div style="border:2px solid #173e7d;padding:22px;text-align:center"><img src="assets/coat-of-arms.jpg" style="width:85px;height:85px;object-fit:contain"><h2>РЕСПУБЛИКА СИВКОВИЯ</h2><h3>${d.title}</h3><p>ДЕМОНСТРАЦИОННЫЙ ОБРАЗЕЦ</p><p>Регистрационный номер: ${d.id}</p><p>Дата формирования: ${d.date}</p><b>НЕ ЯВЛЯЕТСЯ ДОКУМЕНТОМ</b></div><div class="form-actions"><button class="btn btn-primary" onclick="print()">Печать / сохранить PDF</button></div>`)}
