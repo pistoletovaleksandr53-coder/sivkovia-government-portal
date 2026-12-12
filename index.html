@@ -62,7 +62,6 @@ function go(page){
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
   render();
   if(page==='applications') {
-  console.log('Проверка статусов запущена');
   refreshApplicationStatuses();
 }
 }
