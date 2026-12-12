@@ -172,34 +172,5 @@ function showContact(){showModal('Обращение в поддержку',`<fo
 function clearDemo(){if(confirm('Удалить локальный демонстрационный аккаунт, заявки и документы?')){localStorage.removeItem('sivkovia_demo');state=loadState();closeModal();go('home');toast('Локальные демо-данные очищены')}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});render();updateHeader();
 </script>
-<div id="webhook-setup" style="display:none;padding:30px">
-  <h2>Webhook registration</h2>
-  <input id="setup-secret" type="password" placeholder="Setup secret">
-  <button onclick="registerWebhook()">Register</button>
-  <pre id="setup-result"></pre>
-</div>
-
-<script>
-async function registerWebhook() {
-  const secret = document.getElementById("setup-secret").value;
-  const result = document.getElementById("setup-result");
-
-  try {
-    const response = await fetch(
-      "https://sivkovia-government-api.pistoletovaleksandr53.workers.dev/setup-webhook",
-      {
-        method: "POST",
-        headers: { "Authorization": `Bearer ${secret}` }
-      }
-    );
-
-    result.textContent = JSON.stringify(await response.json(), null, 2);
-  } catch (error) {
-    result.textContent = error.message;
-  }
-}
-
-document.getElementById("webhook-setup").style.display = "block";
-</script>
 </body>
 </html>
