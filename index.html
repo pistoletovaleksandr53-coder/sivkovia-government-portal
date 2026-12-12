@@ -68,7 +68,9 @@ function go(page){
 }
 
 async function refreshApplicationStatuses(){
-  if(!api || !state.apps.length) return;
+  console.log('API:', api);
+console.log('Заявки:', state.apps);
+if(!api || !state.apps.length) return;
 
   let changed=false;
 
