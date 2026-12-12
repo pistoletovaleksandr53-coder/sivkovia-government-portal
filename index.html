@@ -123,6 +123,7 @@ function notificationSettings(){let p=state.notificationPrefs||{applications:tru
 function showContact(){showModal('Обращение в поддержку',`<form onsubmit="event.preventDefault();closeModal();toast('Сообщение сохранено в демонстрации')"><div class="field"><label>Тема</label><input required placeholder="Тема обращения"></div><div class="field" style="margin-top:12px"><label>Сообщение</label><textarea required placeholder="Опишите вопрос"></textarea></div><div class="form-actions"><button class="btn btn-primary">Отправить</button></div></form>`)}
 function clearDemo(){if(confirm('Удалить локальный демонстрационный аккаунт, заявки и документы?')){localStorage.removeItem('sivkovia_demo');state=loadState();closeModal();go('home');toast('Локальные демо-данные очищены')}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});render();updateHeader();
+</script>
 <div id="webhook-setup" style="display:none;padding:30px">
   <h2>Webhook registration</h2>
   <input id="setup-secret" type="password" placeholder="Setup secret">
@@ -151,4 +152,6 @@ async function registerWebhook() {
 }
 
 document.getElementById("webhook-setup").style.display = "block";
-</script></body></html>
+</script>
+</body>
+</html>
