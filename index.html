@@ -68,9 +68,9 @@ function go(page){
 }
 
 async function refreshApplicationStatuses(){
-  console.log('API:', api);
-console.log('Заявки:', state.apps);
-const api = window.SIVKOVIA_API_URL;
+  const api = window.SIVKOVIA_API_URL;
+
+  if(!api || !state.apps.length) return;
 if(!api || !state.apps.length) return;
 
   let changed=false;
